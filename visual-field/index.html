@@ -1002,7 +1002,9 @@
             }
         }
     </style>
-</head>
+<style>
+.app{width:min(1440px,100%);padding:16px 22px}.layout{grid-template-columns:210px minmax(0,1fr);gap:18px}.workspace{grid-column:2;grid-row:1}.side{grid-column:1;grid-row:1}.topic-btn{min-height:58px;grid-template-columns:34px 1fr 12px;padding:9px}.topic-no{width:32px;height:32px}.topic-copy span{font-size:11px}.section-head{margin-bottom:10px}.visual{overflow:hidden}.visual svg{max-height:300px}.optics-stage{position:relative;aspect-ratio:1448/1086;background:#06172a;border-radius:12px;overflow:hidden}.optics-stage>svg{display:none!important}.optics-stage .raster-eye{display:block;width:100%;height:100%;object-fit:contain}.optics-stage .raster-rays{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.optics-legend{margin:8px 0;color:#bdcfdf;font-size:13px;line-height:1.55}.field-raster-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.field-raster-row figure{margin:0;position:relative;overflow:hidden;border-radius:10px;border:1px solid #245a7d;background:#04172a}.field-raster-row img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain}.field-raster-row figcaption{padding:6px 9px;color:#d6e5ef;font-size:12px}.field-raster-row canvas{position:absolute;left:0;top:0;width:100%;aspect-ratio:4/3;pointer-events:none}.field-study-note{font-size:12px;line-height:1.55;color:#9dbcd2}.refract-layout{grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr)}@media(max-width:900px){.layout{grid-template-columns:1fr}.workspace,.side{grid-column:auto;grid-row:auto}.side{order:-1;position:static}.topic-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.topic-btn{grid-template-columns:1fr;min-height:0}.topic-no,.topic-arr,.topic-copy span,.side-note{display:none}.refract-layout{grid-template-columns:1fr}.app{padding:10px}.field-raster-row{gap:5px}}
+</style></head>
 
 <body>
     <div class="app">
@@ -2531,5 +2533,26 @@ showTopic(
 renderField("top");
 renderRefraction("emmetropia");
     </script>
-</body>
+<script>(function renderRasterEducation(){
+ const asset='../anatomy/assets/eye-anatomy-fixed.png',stage=document.querySelector('.optics-stage');if(!stage)return;
+ const img=document.createElement('img');img.src=asset;img.className='raster-eye';img.alt='눈 구조 학습 페이지에서 사용하는 해부학적 안구 단면 이미지';img.width=1448;img.height=1086;stage.append(img);
+ const cv=document.createElement('canvas');cv.width=1448;cv.height=1086;cv.className='raster-rays';cv.setAttribute('aria-hidden','true');stage.append(cv);
+ const p=document.createElement('p');p.className='optics-legend';stage.after(p);
+ const c=cv.getContext('2d'),L=462,R=1009,cy=522,ry=510,ap=52;
+ const line=(pts,color,w=5,dash=[])=>{c.save();c.strokeStyle=color;c.lineWidth=w;c.lineCap='round';c.setLineDash(dash);c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();c.restore()};
+ const label=(str,x,y,color)=>{c.font='bold 25px sans-serif';const w=c.measureText(str).width;c.fillStyle='rgba(3,15,28,.9)';c.fillRect(x-8,y-28,w+16,38);c.fillStyle=color;c.fillText(str,x,y)};
+ const focusDot=(x,y,col)=>{c.beginPath();c.arc(x,y,7,0,Math.PI*2);c.fillStyle=col;c.fill()};
+ function drawRefraction(){const state=document.querySelector('.refract-choice.active')?.dataset.state||'emmetropia';c.clearRect(0,0,1448,1086);const fs=state==='myopia'?[835]:state==='hyperopia'?[1190]:state==='astigmatism'?[860,1120]:[R];const axis=x=>cy+(ry-cy)*(x-L)/(R-L);
+ for(const j of [-1,0,1])line([[25,cy+j*ap*1.3],[148,cy+j*ap*1.3],[L,cy+j*ap]],'#ffd24a',5);
+ fs.forEach((fx,i)=>{const col=i?'#f7a7d0':'#66d9ff';for(const j of [-1,1]){let y=x=>axis(x)+j*ap*(1-(x-L)/(fx-L));line([[L,cy+j*ap],[R,y(R)]],col);if(fx>R)line([[R,y(R)],[fx,axis(fx)]],col,4,[12,10]);}focusDot(fx,axis(fx),col);label(state==='astigmatism'?'주경선 '+(i+1)+' 초선':state==='myopia'?'망막 앞 초점':state==='hyperopia'?'망막 뒤 가상 초점':'망막 초점',Math.min(fx-85,1140),axis(fx)+(i?95:-76),col);});
+ if(state==='astigmatism')p.textContent='난시: 서로 직교하는 주경선의 초선 위치를 같은 단면에 개념적으로 겹쳐 표현했습니다. 실제 두 초선은 방향이 다르며 점초점이 아닙니다.';
+ else p.textContent='노란색: 원거리 평행 입사광 · 파란색: 굴절 후 광선 · 점선: 망막 뒤의 이론적 연장선. 실제 광선추적이 아닌 교육용 위치 비교입니다.';}
+ document.querySelectorAll('.refract-choice').forEach(b=>b.addEventListener('click',drawRefraction));drawRefraction();
+ const field=document.getElementById('panel-field'),readout=field?.querySelector('.retina-readout');if(!readout)return;
+ const diagram=readout.previousElementSibling;if(diagram)diagram.setAttribute('aria-label','좌우 반망막 방향 도식: 실제 안저사진 아님');
+ const row=document.createElement('div');row.className='field-raster-row';
+ for(const eye of ['OD','OS']){const fig=document.createElement('figure');const im=document.createElement('img');im.src=asset;im.alt=eye+' 안구 단면 구조 참고 이미지';im.width=1448;im.height=1086;const cap=document.createElement('figcaption');cap.textContent=eye+' · '+(eye==='OD'?'우안':'좌안')+' / 동일 단면 참고';fig.append(im,cap);row.append(fig)}
+ const note=document.createElement('p');note.className='field-study-note';note.textContent='위 반망막 그림은 방향을 표시한 도식입니다. 아래의 실제 구조에 가까운 단면 일러스트와 함께 이해하세요. 좌우 반시야의 비측·이측은 위 도식을 기준으로 하며 단면 이미지에는 좌우 반망막을 표시하지 않습니다.';
+ readout.after(row,note);
+})();</script></body>
 </html>
